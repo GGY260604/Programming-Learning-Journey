@@ -1,0 +1,14 @@
+# Compiled Java class files and build artifacts
+bin/
+*.class
+
+# Serialized objects and log files
+*.ser
+*.log
+
+# IDE and Editor configurations
+.vscode/
+
+# OS-generated files
+.DS_Store
+Thumbs.db
