@@ -1,2 +1,8 @@
 # Visual Studio Code
 .vscode/
+
+# Node dependencies
+node_modules/
+
+# Environment files
+.env

@@ -1,0 +1,35 @@
+[
+  {
+    "sku": "MOU-01",
+    "name": "Wireless Ergonomic Mouse",
+    "price": 49.99,
+    "originalPrice": 69.99,
+    "discountPercent": "29%",
+    "rating": 4.8,
+    "reviews": 124,
+    "inStock": true,
+    "url": "https://myshop.example.com/products/wireless-mouse"
+  },
+  {
+    "sku": "KBD-02",
+    "name": "Mechanical Gaming Keyboard (RGB)",
+    "price": 89,
+    "originalPrice": 110,
+    "discountPercent": "19%",
+    "rating": 4.6,
+    "reviews": 89,
+    "inStock": false,
+    "url": "https://myshop.example.com/products/mechanical-keyboard"
+  },
+  {
+    "sku": "CAM-03",
+    "name": "4K Ultra HD Webcam with Microphone",
+    "price": 75.5,
+    "originalPrice": 99,
+    "discountPercent": "24%",
+    "rating": 4.9,
+    "reviews": 310,
+    "inStock": true,
+    "url": "https://myshop.example.com/products/4k-webcam"
+  }
+]

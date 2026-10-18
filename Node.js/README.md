@@ -100,7 +100,11 @@ Example:
     │
     ├── CH13 - Security Basics
     │
-    └── CH14 - Deployment Basics
+    ├── CH14 - Deployment Basics
+    │
+    ├── CH15 – WebSocket Basics
+    │
+    └── CH16 – Web Scraping Basics
 
 Each chapter folder contains **multiple executable `.js` files** explaining the topic step-by-step.
 
@@ -197,6 +201,26 @@ Each chapter folder contains **multiple executable `.js` files** explaining the 
 - Using process.env  
 - Logging  
 - Production folder structure  
+
+---
+
+## WebSockets & Real-Time Communication
+
+- HTTP limitations vs WebSockets
+- WebSocket Server setup (`ws`)
+- Broadcasting messages to clients
+- Real-time JSON chat server (Express + WebSockets)
+- Connection health & Ping/Pong heartbeats
+
+---
+
+## Web Scraping Basics
+
+- Web Scraping fundamentals & pipeline
+- Fetching HTML with User-Agent & timeouts
+- HTML parsing with Cheerio & CSS selectors
+- Extracting structured data and exporting to JSON
+- Scraping ethics, robots.txt & rate limiting
 
 ---
 
