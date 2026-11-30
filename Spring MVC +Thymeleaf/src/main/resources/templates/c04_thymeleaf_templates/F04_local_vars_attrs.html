@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>C04 F04 - Local Vars &amp; Dynamic Attributes</title>
+    <style>
+        .box { padding: 8px; border: 1px solid #888; }
+        .highlight { background-color: #fff3cd; }
+    </style>
+</head>
+<body>
+    <h1>C04 F04: th:with &amp; Dynamic Attributes</h1>
+
+    <!-- th:with defines a local variable scoped to this div -->
+    <div class="box"
+         th:with="totalCost=${unitPrice * quantity}"
+         th:attr="data-slot=${slotCode}"
+         th:attrappend="class=${isHighlighted ? ' highlight' : ''}">
+        <p>Slot Code (data-slot attr): <strong th:text="${slotCode}">LAB-03</strong></p>
+        <p>Computed Total (th:with): <strong th:text="${totalCost}">100</strong></p>
+    </div>
+
+    <p>
+        <label for="slotInput">th:value Demo:</label>
+        <input id="slotInput" type="text" th:value="${slotCode}" readonly>
+    </p>
+
+    <p>
+        <!-- th:href and th:src dynamically resolve context-relative URLs -->
+        <a th:href="@{/c04/f04}">Refresh</a> |
+        <a th:href="@{/}">Back to Table of Contents</a>
+    </p>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{app.title}">App Title</title>
+</head>
+<body>
+    <!-- #{...} Message Expression: reads from messages.properties -->
+    <h1 th:text="#{app.title}">Default Title</h1>
+    <p th:text="#{c04.f05.welcome(${studentName})}">Welcome!</p>
+    <p th:text="#{c04.f05.subtitle}">Subtitle</p>
+
+    <!-- Reusable fragment defined inside this template with th:fragment -->
+    <div th:fragment="noteBanner(text)" style="border:1px solid #333; padding:8px; margin:8px 0;">
+        <span th:text="${text}">Banner text</span>
+    </div>
+
+    <!-- th:insert keeps the host <div> and inserts the fragment inside it -->
+    <div th:insert="~{c04_thymeleaf_templates/F05_urls_messages_fragments :: noteBanner('Inserted via th:insert')}"></div>
+
+    <!-- th:replace replaces the host <div> with the fragment root element -->
+    <div th:replace="~{c04_thymeleaf_templates/F05_urls_messages_fragments :: noteBanner('Replaced via th:replace')}"></div>
+
+    <!-- th:remove="all" strips mockup content at render time -->
+    <p th:remove="all">Design-time placeholder removed by Thymeleaf at runtime.</p>
+
+    <!-- @{...} URL Expression -->
+    <p>
+        <a th:href="@{/c04/f05(student='Ali')}">Switch Student to Ali</a> |
+        <a th:href="@{/}">Back to Table of Contents</a>
+    </p>
+
+    <footer th:text="#{c04.f05.footer}">Footer</footer>
+</body>
+</html>

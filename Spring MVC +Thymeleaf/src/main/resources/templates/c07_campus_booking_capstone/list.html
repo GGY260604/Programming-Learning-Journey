@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Campus Bookings - List</title>
+</head>
+<body>
+    <h1>Campus Service Bookings</h1>
+    <p>
+        Signed in as: <strong th:text="${student.studentName}">Student</strong>
+        (<code th:text="${student.studentId}">A23CS0001</code>)
+    </p>
+
+    <p>
+        <a th:href="@{/bookings/new}">+ New Booking</a> |
+        <a th:href="@{/}">Back to Table of Contents</a>
+    </p>
+
+    <p th:if="${#lists.isEmpty(bookings)}">No bookings found.</p>
+
+    <table th:unless="${#lists.isEmpty(bookings)}" border="1" cellpadding="6">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Service</th>
+                <th>Location</th>
+                <th>Student</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="b : ${bookings}">
+                <td th:text="${b.id}">1001</td>
+                <td th:text="${b.serviceName}">Academic Advising</td>
+                <td th:text="${b.location}">N28</td>
+                <td>
+                    <span th:text="${b.studentName}">Student</span>
+                    (<code th:text="${b.studentId}">ID</code>)
+                </td>
+                <td th:text="${b.status}">CONFIRMED</td>
+                <td><a th:href="@{/bookings/{id}(id=${b.id})}">View Detail</a></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

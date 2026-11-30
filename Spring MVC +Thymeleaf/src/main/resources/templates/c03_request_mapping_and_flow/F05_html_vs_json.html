@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- Enables Thymeleaf th:* attribute processing and IDE autocomplete -->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>C03 F05 - @Controller vs. @RestController</title>
+</head>
+<body>
+    <h1>C03 F05: HTML View (@Controller) vs. JSON (@RestController)</h1>
+
+    <!-- Rendered server-side by ThymeleafViewResolver -->
+    <p>Controller Type: <strong th:text="${controllerType}">@Controller</strong></p>
+    <p>Content-Type: <code th:text="${contentType}">text/html</code></p>
+    <p th:text="${description}">Description</p>
+
+    <p>
+        <a th:href="@{/c03/f05/json}">Compare @ResponseBody JSON</a> |
+        <a th:href="@{/c03/f05/api/info}">Compare @RestController JSON</a> |
+        <a th:href="@{/}">Back to Table of Contents</a>
+    </p>
+</body>
+</html>

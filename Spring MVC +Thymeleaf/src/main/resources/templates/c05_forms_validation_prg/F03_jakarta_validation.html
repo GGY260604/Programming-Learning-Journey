@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>C05 F03 - Jakarta Bean Validation</title>
+</head>
+<body>
+    <h1>C05 F03: Declarative Validation (@Valid)</h1>
+
+    <p th:if="${confirmed}" style="color:green;">
+        Validated reservation for <strong th:text="${labForm.matricNo}"></strong>
+        (<span th:text="${labForm.seatCount}"></span> seat(s)).
+    </p>
+
+    <form th:action="@{/c05/f03}" th:object="${labForm}" method="post">
+        <p>
+            <label for="matricNo">Matric No:</label>
+            <input id="matricNo" type="text" th:field="*{matricNo}">
+            <span th:if="${#fields.hasErrors('matricNo')}" th:errors="*{matricNo}" style="color:red;"></span>
+        </p>
+        <p>
+            <label for="seatCount">Seat Count (1-10):</label>
+            <input id="seatCount" type="number" th:field="*{seatCount}">
+            <span th:if="${#fields.hasErrors('seatCount')}" th:errors="*{seatCount}" style="color:red;"></span>
+        </p>
+        <button type="submit">Submit Reservation</button>
+    </form>
+
+    <p><a th:href="@{/}">Back to Table of Contents</a></p>
+</body>
+</html>

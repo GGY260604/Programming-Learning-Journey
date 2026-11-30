@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>C04 F01 - Variable Expressions &amp; Escaping</title>
+</head>
+<body>
+    <h1>C04 F01: ${...}, th:text vs. th:utext</h1>
+
+    <!-- ${...} evaluates against Spring Model -->
+    <p>Course: <strong th:text="${courseTitle}">Default Course</strong></p>
+
+    <!-- th:text escapes HTML tags (safe default) -->
+    <p>Escaped (th:text): <span th:text="${htmlBanner}"></span></p>
+
+    <!-- th:utext renders raw HTML (only for trusted content) -->
+    <p>Unescaped (th:utext): <span th:utext="${htmlBanner}"></span></p>
+
+    <!-- Always use th:text for user-supplied data to block XSS -->
+    <p>Untrusted Input Safely Escaped: <code th:text="${untrustedInput}"></code></p>
+
+    <p><a th:href="@{/}">Back to Table of Contents</a></p>
+</body>
+</html>

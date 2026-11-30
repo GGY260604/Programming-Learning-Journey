@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>C04 F03 - Conditionals</title>
+</head>
+<body>
+    <h1>C04 F03: th:if, th:unless, th:switch &amp; th:case</h1>
+
+    <!-- th:if renders only when true; th:unless renders only when false -->
+    <p th:if="${isVip}">VIP Priority Access Enabled</p>
+    <p th:unless="${isVip}">Standard Student Access</p>
+
+    <!-- th:switch / th:case selects one matching branch -->
+    <div th:switch="${status}">
+        <p th:case="'CONFIRMED'">Status Badge: Booking is CONFIRMED.</p>
+        <p th:case="'CANCELLED'">Status Badge: Booking was CANCELLED.</p>
+        <p th:case="*">Status Badge: Other / Unknown (<span th:text="${status}"></span>)</p>
+    </div>
+
+    <p>
+        <a th:href="@{/c04/f03(status='CONFIRMED', vip=true)}">Confirmed VIP</a> |
+        <a th:href="@{/c04/f03(status='CANCELLED', vip=false)}">Cancelled</a> |
+        <a th:href="@{/c04/f03(status='PENDING')}">Pending</a> |
+        <a th:href="@{/}">Back to Table of Contents</a>
+    </p>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<!-- POM schema version; always 4.0.0 for Maven 2/3/4 -->
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- Parent POM: inherits dependency management, plugin versions, and default Java/Spring Boot config -->
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.2.0</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+
+	<!-- Project Coordinates (GAV): uniquely identify this artifact in Maven repositories -->
+	<groupId>my.utm</groupId>
+	<artifactId>notes</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<!-- Default packaging is 'jar' (executable fat JAR with embedded Tomcat) when <packaging> is omitted -->
+	<name>notes</name>
+	<description>Spring Web MVC and Thymeleaf Executable Notes</description>
+	<url/>
+	<licenses>
+		<license/>
+	</licenses>
+	<developers>
+		<developer/>
+	</developers>
+	<scm>
+		<connection/>
+		<developerConnection/>
+		<tag/>
+		<url/>
+	</scm>
+
+	<properties>
+		<java.version>21</java.version>
+	</properties>
+
+	<!-- Direct Dependencies: Spring Boot Starters pull in curated transitive dependencies automatically -->
+	<dependencies>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
+		<!-- Thymeleaf template engine + Spring integration (pulls in thymeleaf, thymeleaf-spring6, etc.) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-thymeleaf</artifactId>
+		</dependency>
+		<!-- Spring Web MVC + embedded Tomcat + Jackson JSON (pulls in spring-webmvc, tomcat-embed-core, etc.) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+		<!-- Jakarta Bean Validation (@Valid, @NotNull, etc.) + Hibernate Validator -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+
+		<!-- Test-scoped starters: available only during test compilation and execution -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-thymeleaf-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<!-- Build Plugins: control how Maven packages and runs the application -->
+	<build>
+		<plugins>
+			<!-- Repackages compiled classes + dependencies into an executable fat JAR and provides mvnw spring-boot:run -->
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>

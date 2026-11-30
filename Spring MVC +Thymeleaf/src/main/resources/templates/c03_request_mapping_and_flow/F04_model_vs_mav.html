@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- Enables Thymeleaf th:* attribute processing and IDE autocomplete -->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>C03 F04 - Model vs. ModelAndView</title>
+</head>
+<body>
+    <h1>C03 F04: Model + String vs. ModelAndView</h1>
+
+    <!-- ${...} reads attributes whether supplied via Model or ModelAndView -->
+    <p>Approach: <strong th:text="${approach}">Approach</strong></p>
+    <p th:text="${explanation}">Explanation</p>
+
+    <p>
+        <a th:href="@{/c03/f04/model}">Try String + Model</a> |
+        <a th:href="@{/c03/f04/mav}">Try ModelAndView</a> |
+        <a th:href="@{/}">Back to Table of Contents</a>
+    </p>
+</body>
+</html>

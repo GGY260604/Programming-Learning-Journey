@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>C05 F04 - Business Rule Global Errors</title>
+</head>
+<body>
+    <h1>C05 F04: Business Rule Exceptions &amp; Global Errors</h1>
+
+    <p th:if="${reservedSlot}" style="color:green;">
+        Successfully reserved <strong th:text="${reservedSlot}"></strong>!
+    </p>
+
+    <form th:action="@{/c05/f04}" th:object="${ruleForm}" method="post">
+        <!-- Global (form-level) errors attached via result.reject(...) -->
+        <div th:if="${#fields.hasGlobalErrors()}" style="color:red; border:1px solid red; padding:8px; margin-bottom:10px;">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}">Global error</p>
+        </div>
+
+        <p>
+            <label for="slotCode">Slot Code (try SLOT-FULL vs LAB-01):</label>
+            <input id="slotCode" type="text" th:field="*{slotCode}">
+            <span th:if="${#fields.hasErrors('slotCode')}" th:errors="*{slotCode}" style="color:red;"></span>
+        </p>
+        <button type="submit">Reserve Slot</button>
+    </form>
+
+    <p><a th:href="@{/}">Back to Table of Contents</a></p>
+</body>
+</html>

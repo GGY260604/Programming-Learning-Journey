@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- Enables Thymeleaf th:* attribute processing and IDE autocomplete -->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>C03 F02 - HTTP Methods Mapping</title>
+</head>
+<body>
+    <h1>C03 F02: @GetMapping vs. @PostMapping</h1>
+
+    <!-- ${...} Variable Expression: reads attributes added to Spring Model -->
+    <p>HTTP Method Used: <strong th:text="${httpMethodUsed}">GET</strong></p>
+    <p th:text="${message}">Status message</p>
+
+    <p th:if="${submittedNote != null}">
+        Submitted Note: <strong th:text="${submittedNote}"></strong>
+    </p>
+
+    <!-- @{...} URL Expression: submits POST form to /c03/f02/demo -->
+    <form th:action="@{/c03/f02/demo}" method="post">
+        <label for="note">Note:</label>
+        <input id="note" type="text" name="note" placeholder="Enter a note">
+        <button type="submit">Send POST Request</button>
+    </form>
+
+    <p>
+        <a th:href="@{/c03/f02/demo}">Reload via GET</a> |
+        <a th:href="@{/}">Back to Table of Contents</a>
+    </p>
+</body>
+</html>

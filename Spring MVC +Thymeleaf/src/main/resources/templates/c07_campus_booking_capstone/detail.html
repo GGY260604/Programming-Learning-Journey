@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Campus Bookings - Detail</title>
+</head>
+<body>
+    <h1>Booking #<span th:text="${booking.id}">1001</span></h1>
+
+    <div th:if="${flashMessage}" style="color:green; border:1px solid green; padding:8px; margin-bottom:10px;">
+        <span th:text="${flashMessage}">Confirmed</span>
+    </div>
+
+    <div th:if="${errorMessage}" style="color:red; border:1px solid red; padding:8px; margin-bottom:10px;">
+        <span th:text="${errorMessage}">Error</span>
+    </div>
+
+    <ul>
+        <li>Service: <strong th:text="${booking.serviceName}">Service</strong></li>
+        <li>Location: <span th:text="${booking.location}">Location</span></li>
+        <li>Time: <span th:text="${#temporals.format(booking.slotTime, 'yyyy-MM-dd HH:mm')}">Time</span></li>
+        <li>Student: <span th:text="${booking.studentName}">Name</span> (<code th:text="${booking.studentId}">ID</code>)</li>
+        <li>Purpose: <span th:text="${booking.purpose}">Purpose</span></li>
+        <li>Status: <strong th:text="${booking.status}">CONFIRMED</strong></li>
+    </ul>
+
+    <form th:if="${booking.status.name() == 'CONFIRMED'}"
+          th:action="@{/bookings/{id}/cancel(id=${booking.id})}"
+          method="post">
+        <button type="submit">Cancel Booking</button>
+    </form>
+
+    <p>
+        <a th:href="@{/bookings}">Back to Bookings List</a> |
+        <a th:href="@{/bookings/new}">+ New Booking</a> |
+        <a th:href="@{/}">Back to Table of Contents</a>
+    </p>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- Enables Thymeleaf th:* attribute processing and IDE autocomplete -->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>C03 F03 - PathVariable &amp; RequestParam</title>
+</head>
+<body>
+    <!-- ${...} Variable Expression: reads attributes added to Spring Model -->
+    <h1>Booking ID: <span th:text="${bookingId}">0</span></h1>
+    <p>Display Language: <span th:text="${language}">en</span></p>
+
+    <!-- @{...} URL Expression: builds context-relative URI with path and query params -->
+    <p>
+        <a th:href="@{/c03/f03/bookings/{id}(id=${bookingId + 1}, language='ms')}">Next Booking (MS)</a> |
+        <a th:href="@{/c03/f03/bookings/{id}(id=${bookingId + 1})}">Next Booking (Default EN)</a>
+    </p>
+    <p><a th:href="@{/}">Back to Table of Contents</a></p>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>C05 F01 - Form Binding (@ModelAttribute)</title>
+</head>
+<body>
+    <h1>C05 F01: Form Binding with th:object &amp; th:field</h1>
+
+    <div th:if="${submitted}" style="padding:8px; border:1px solid green; margin-bottom:10px;">
+        Bound Form Values:
+        Student=<strong th:text="${bookingForm.studentId}"></strong>,
+        Facility=<strong th:text="${bookingForm.facility}"></strong>,
+        Attendees=<strong th:text="${bookingForm.attendees}"></strong>
+    </div>
+
+    <!-- th:object selects the command object; th:field="*{...}" binds each input -->
+    <form th:action="@{/c05/f01}" th:object="${bookingForm}" method="post">
+        <p>
+            <label for="studentId">Student ID:</label>
+            <input id="studentId" type="text" th:field="*{studentId}">
+        </p>
+        <p>
+            <label for="facility">Facility:</label>
+            <input id="facility" type="text" th:field="*{facility}">
+        </p>
+        <p>
+            <label for="attendees">Attendees:</label>
+            <input id="attendees" type="number" th:field="*{attendees}">
+        </p>
+        <button type="submit">Submit Form</button>
+    </form>
+
+    <p><a th:href="@{/}">Back to Table of Contents</a></p>
+</body>
+</html>

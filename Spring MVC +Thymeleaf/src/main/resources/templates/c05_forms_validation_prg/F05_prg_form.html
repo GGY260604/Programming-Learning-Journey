@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>C05 F05 - PRG Form</title>
+</head>
+<body>
+    <h1>C05 F05: Post/Redirect/Get (PRG) Pattern</h1>
+
+    <form th:action="@{/c05/f05/new}" th:object="${prgForm}" method="post">
+        <p>
+            <label for="title">Ticket Title:</label>
+            <input id="title" type="text" th:field="*{title}">
+            <span th:if="${#fields.hasErrors('title')}" th:errors="*{title}" style="color:red;"></span>
+        </p>
+        <button type="submit">Create Ticket (POST -> 302 Redirect -> GET)</button>
+    </form>
+
+    <p><a th:href="@{/}">Back to Table of Contents</a></p>
+</body>
+</html>

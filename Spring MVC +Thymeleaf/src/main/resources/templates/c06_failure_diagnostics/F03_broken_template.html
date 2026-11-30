@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>C06 F03 - Template &amp; Null Error Diagnostics</title>
+</head>
+<body>
+    <h1>C06 F03: Thymeleaf 500 Error Diagnostics</h1>
+
+    <p>Valid property: <strong th:text="${student.name}">Student Name</strong></p>
+
+    <!-- When triggerBrokenProperty=true, ${student.nonExistentProperty} throws SpelEvaluationException (500) -->
+    <p th:if="${triggerBrokenProperty}">
+        Broken property evaluation:
+        <span th:text="${student.nonExistentProperty}">Boom</span>
+    </p>
+
+    <p th:unless="${triggerBrokenProperty}" style="color:green;">
+        Safe mode active: skipped broken property expression.
+    </p>
+
+    <p>
+        <a th:href="@{/c06/f03/broken-template}">Trigger 500 Error</a> |
+        <a th:href="@{/c06/f03/fixed-template}">Safe Mode</a> |
+        <a th:href="@{/}">Back to Table of Contents</a>
+    </p>
+</body>
+</html>

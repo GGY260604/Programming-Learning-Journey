@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Campus Bookings - New Booking</title>
+</head>
+<body>
+    <h1>New Campus Service Booking</h1>
+    <p>
+        Student: <strong th:text="${student.studentName}">Student</strong>
+        (<code th:text="${student.studentId}">A23CS0001</code>)
+    </p>
+
+    <form th:action="@{/bookings}" th:object="${bookingForm}" method="post">
+        <!-- Global business rule errors (slot locked, past slot, duplicate booking) -->
+        <div th:if="${#fields.hasGlobalErrors()}" style="color:red; border:1px solid red; padding:8px; margin-bottom:10px;">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</p>
+        </div>
+
+        <p>
+            <label for="slotId">Select Service Slot:</label><br>
+            <select id="slotId" th:field="*{slotId}">
+                <option value="">-- Choose a slot --</option>
+                <option th:each="slot : ${slots}"
+                        th:value="${slot.id}"
+                        th:text="${slot.serviceName + ' @ ' + slot.location + ' (' + #temporals.format(slot.startTime, 'yyyy-MM-dd HH:mm') + ')' + (slot.locked ? ' [LOCKED]' : '')}">
+                </option>
+            </select>
+            <span th:if="${#fields.hasErrors('slotId')}" th:errors="*{slotId}" style="color:red;"></span>
+        </p>
+
+        <p>
+            <label for="purpose">Purpose:</label><br>
+            <input id="purpose" type="text" th:field="*{purpose}" size="50">
+            <span th:if="${#fields.hasErrors('purpose')}" th:errors="*{purpose}" style="color:red;"></span>
+        </p>
+
+        <button type="submit">Confirm Booking</button>
+    </form>
+
+    <p>
+        <a th:href="@{/bookings}">Back to Bookings List</a> |
+        <a th:href="@{/}">Back to Table of Contents</a>
+    </p>
+</body>
+</html>

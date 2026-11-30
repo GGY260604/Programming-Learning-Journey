@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>C05 F02 - BindingResult &amp; Manual Errors</title>
+</head>
+<body>
+    <h1>C05 F02: BindingResult &amp; Manual Field Errors</h1>
+
+    <p th:if="${successMessage}" style="color:green;" th:text="${successMessage}"></p>
+
+    <form th:action="@{/c05/f02}" th:object="${slotForm}" method="post">
+        <p>
+            <label for="studentName">Student Name:</label>
+            <input id="studentName" type="text" th:field="*{studentName}">
+            <!-- th:errors="*{field}" displays errors attached to this field -->
+            <span th:if="${#fields.hasErrors('studentName')}" th:errors="*{studentName}" style="color:red;"></span>
+        </p>
+        <p>
+            <label for="hours">Hours (1-4):</label>
+            <input id="hours" type="text" th:field="*{hours}">
+            <span th:if="${#fields.hasErrors('hours')}" th:errors="*{hours}" style="color:red;"></span>
+        </p>
+        <button type="submit">Validate &amp; Submit</button>
+    </form>
+
+    <p><a th:href="@{/}">Back to Table of Contents</a></p>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!-- Master Table of Contents linking to all executable chapter endpoints -->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Spring Web MVC &amp; Thymeleaf — Executable Notes</title>
+</head>
+<body>
+    <h1>Spring Web MVC &amp; Thymeleaf: Executable Notes</h1>
+    <p>Each link below executes a live Spring MVC / Thymeleaf concept endpoint.</p>
+
+    <h2>Chapter 01: Maven Build, POM &amp; Boot Startup</h2>
+    <ul>
+        <li><a th:href="@{/c01/f01}">F01: POM Coordinates, Dependencies &amp; Starters</a> (<code>GET /c01/f01</code>)</li>
+        <li><a th:href="@{/c01/f02}">F02: Maven Build Lifecycle &amp; Wrapper</a> (<code>GET /c01/f02</code>)</li>
+        <li><a th:href="@{/c01/f03}">F03: Boot Entry Point, Embedded Tomcat &amp; DispatcherServlet</a> (<code>GET /c01/f03</code>)</li>
+    </ul>
+
+    <h2>Chapter 02: ApplicationContext, Beans &amp; Dependency Injection</h2>
+    <ul>
+        <li><a th:href="@{/c02/f01}">F01: ApplicationContext, Component Scanning &amp; Beans</a> (<code>GET /c02/f01</code>)</li>
+        <li><a th:href="@{/c02/f02}">F02: IoC &amp; Constructor Injection Chain</a> (<code>GET /c02/f02</code>)</li>
+        <li><a th:href="@{/c02/f03}">F03: Singleton Scope &amp; Stateless Controllers</a> (<code>GET /c02/f03</code>)</li>
+        <li><a th:href="@{/c02/f04}">F04: Spring Beans vs. Domain Objects</a> (<code>GET /c02/f04</code>)</li>
+    </ul>
+
+    <h2>Chapter 03: DispatcherServlet &amp; Request Mapping</h2>
+    <ul>
+        <li><a th:href="@{/c03/f01}">F01: DispatcherServlet &amp; 10-Step MVC Flow</a> (<code>GET /c03/f01</code>)</li>
+        <li><a th:href="@{/c03/f02/demo}">F02: @RequestMapping, @GetMapping &amp; @PostMapping</a> (<code>GET/POST /c03/f02/demo</code>)</li>
+        <li><a th:href="@{/c03/f03/bookings/42(language='ms')}">F03: @PathVariable &amp; @RequestParam</a> (<code>GET /c03/f03/bookings/42?language=ms</code>)</li>
+        <li><a th:href="@{/c03/f04/model}">F04: Model + String</a> | <a th:href="@{/c03/f04/mav}">ModelAndView</a></li>
+        <li><a th:href="@{/c03/f05/html}">F05: @Controller (HTML)</a> | <a th:href="@{/c03/f05/json}">@ResponseBody (JSON)</a> | <a th:href="@{/c03/f05/api/info}">@RestController (JSON)</a></li>
+    </ul>
+
+    <h2>Chapter 04: Thymeleaf Expressions &amp; Attributes</h2>
+    <ul>
+        <li><a th:href="@{/c04/f01}">F01: Variable Expressions (${...}), th:text &amp; th:utext</a></li>
+        <li><a th:href="@{/c04/f02}">F02: Iteration (th:each), Loop Status &amp; #lists.isEmpty</a></li>
+        <li><a th:href="@{/c04/f03(status='CONFIRMED', vip=true)}">F03: Conditionals (th:if, th:unless, th:switch, th:case)</a></li>
+        <li><a th:href="@{/c04/f04}">F04: Local Variables (th:with) &amp; Dynamic Attributes</a></li>
+        <li><a th:href="@{/c04/f05(student='Aisyah')}">F05: URLs (@{...}), Messages (#{...}) &amp; Fragments (~{...})</a></li>
+    </ul>
+
+    <h2>Chapter 05: Forms, Validation &amp; Post/Redirect/Get (PRG)</h2>
+    <ul>
+        <li><a th:href="@{/c05/f01}">F01: Form Binding with @ModelAttribute, th:object &amp; th:field</a></li>
+        <li><a th:href="@{/c05/f02}">F02: BindingResult Placement &amp; Manual Field Errors</a></li>
+        <li><a th:href="@{/c05/f03}">F03: Jakarta Bean Validation (@Valid)</a></li>
+        <li><a th:href="@{/c05/f04}">F04: Business Rule Exceptions &amp; Global Errors</a></li>
+        <li><a th:href="@{/c05/f05/new}">F05: Post/Redirect/Get (PRG) &amp; Flash Attributes</a></li>
+    </ul>
+
+    <h2>Chapter 06: HTTP Status &amp; Mapping Failure Diagnostics</h2>
+    <ul>
+        <li><a th:href="@{/c06/f01}">F01: HTTP 404 &amp; 405 Diagnostic Guide</a> | <a th:href="@{/c06/f01/post-only}">Trigger 405 (GET to POST-only)</a></li>
+        <li><a th:href="@{/c06/f02/items/42(code='UTM')}">F02: HTTP 400 Valid Request</a> | <a th:href="@{/c06/f02/items/abc(code='UTM')}">Trigger 400 Type Mismatch</a></li>
+        <li><a th:href="@{/c06/f03/fixed-template}">F03: HTTP 500 Safe Mode</a> | <a th:href="@{/c06/f03/broken-template}">Trigger 500 Template Error</a></li>
+    </ul>
+
+    <h2>Chapter 07: Campus Service Booking Capstone</h2>
+    <ul>
+        <li><a th:href="@{/bookings}">Bookings List</a> (<code>GET /bookings</code>)</li>
+        <li><a th:href="@{/bookings/new}">Create New Booking</a> (<code>GET /bookings/new</code>)</li>
+    </ul>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>C05 F05 - PRG Detail</title>
+</head>
+<body>
+    <h1>Ticket #<span th:text="${ticketId}">0</span></h1>
+
+    <!-- Flash attribute appears only on the first GET after redirect -->
+    <div th:if="${flashMessage}" style="color:green; border:1px solid green; padding:8px; margin-bottom:10px;">
+        <span th:text="${flashMessage}">Flash message</span>
+    </div>
+
+    <p th:if="${createdTitle}">Title: <strong th:text="${createdTitle}"></strong></p>
+    <p>Refreshing this page (F5) safely re-runs GET without re-submitting the POST form.</p>
+
+    <p>
+        <a th:href="@{/c05/f05/new}">Create Another Ticket</a> |
+        <a th:href="@{/}">Back to Table of Contents</a>
+    </p>
+</body>
+</html>

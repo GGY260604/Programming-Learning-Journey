@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>C04 F02 - Iteration (th:each)</title>
+</head>
+<body>
+    <h1>C04 F02: th:each, Loop Status &amp; #lists.isEmpty</h1>
+
+    <!-- #lists.isEmpty(...) checks if the collection is null or empty -->
+    <p th:if="${#lists.isEmpty(facilities)}">
+        No campus facilities available. <a th:href="@{/c04/f02}">Load sample facilities</a>
+    </p>
+
+    <table th:unless="${#lists.isEmpty(facilities)}" border="1" cellpadding="6">
+        <thead>
+            <tr>
+                <th># (count)</th>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Capacity</th>
+                <th>Even Row?</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- iterStat tracks count (1-based), index (0-based), even/odd, first/last -->
+            <tr th:each="item, iterStat : ${facilities}">
+                <td th:text="${iterStat.count}">1</td>
+                <td th:text="${item.code}">F01</td>
+                <td th:text="${item.name}">Room</td>
+                <td th:text="${item.capacity}">10</td>
+                <td th:text="${iterStat.even}">false</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        <a th:href="@{/c04/f02(empty=true)}">Simulate Empty List</a> |
+        <a th:href="@{/}">Back to Table of Contents</a>
+    </p>
+</body>
+</html>
