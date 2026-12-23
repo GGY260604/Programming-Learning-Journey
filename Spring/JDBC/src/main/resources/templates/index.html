@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JDBC &amp; MySQL Study Notes</title>
+    <link rel="stylesheet" th:href="@{/css/notes.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="nav-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-dot"></span>
+            JDBC Notes
+        </a>
+        <nav class="nav-links" aria-label="Study note chapters">
+            <a class="active" th:href="@{/}">Overview</a>
+            <a th:href="@{/storage}">LO1 Storage</a>
+            <a th:href="@{/connection}">LO2–3 Connection</a>
+            <a th:href="@{/sql-execution}">LO3–4 SQL &amp; Layers</a>
+            <a th:href="@{/slots/search}">LO5 Safe Access</a>
+            <a th:href="@{/orm-motivation}">LO6 DataSource &amp; ORM</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <section class="page-intro">
+        <div class="badge-row">
+            <span class="badge badge-pkg">jdbc-notes</span>
+            <span class="badge badge-ok" th:if="${dbOnline}">
+                MySQL Connected · <span th:text="${slotCount}">0</span> slots
+            </span>
+            <span class="badge badge-off" th:unless="${dbOnline}">
+                MySQL Offline (check /connection)
+            </span>
+        </div>
+        <h1>Persistence and Database Integration (JDBC &amp; MySQL)</h1>
+        <p>
+            Interactive companion notes covering Learning Outcomes <code>LO1</code>–<code>LO6</code>.
+            Every Java class under <code>com.example.jdbcnotes</code> contains inline study comments
+            explaining <em>why</em> each pattern exists, key rules, and common pitfalls.
+        </p>
+    </section>
+
+    <section class="grid-3">
+        <article class="card chapter-card">
+            <div class="badge-row">
+                <span class="badge badge-lo">LO1</span>
+                <span class="badge badge-pkg">c01_persistence_basics</span>
+            </div>
+            <h2>1. Persistence Basics</h2>
+            <p>
+                Compare JVM RAM (<code>ArrayList</code>) against flat files, embedded databases,
+                and relational DBMS. Add slots and simulate a restart to see why RAM loses state.
+            </p>
+            <div class="chapter-meta">Slot.java · F01_InMemorySlotRepo · F02_StorageNotesController</div>
+            <a class="btn btn-primary" th:href="@{/storage}">Open Chapter 01</a>
+        </article>
+
+        <article class="card chapter-card">
+            <div class="badge-row">
+                <span class="badge badge-lo">LO2 &amp; LO3</span>
+                <span class="badge badge-pkg">c02_jdbc_connection</span>
+            </div>
+            <h2>2. JDBC Connection &amp; URL</h2>
+            <p>
+                Inspect the JDBC API → Driver → MySQL architecture, parse every segment of
+                <code>jdbc:mysql://localhost:3306/notes_db</code>, and verify live connectivity.
+            </p>
+            <div class="chapter-meta">F01_DriverManagerDemo · F02_ConnectionCheckCtrl</div>
+            <a class="btn btn-primary" th:href="@{/connection}">Open Chapter 02</a>
+        </article>
+
+        <article class="card chapter-card">
+            <div class="badge-row">
+                <span class="badge badge-lo">LO3 &amp; LO4</span>
+                <span class="badge badge-pkg">c03_sql_execution &amp; c04</span>
+            </div>
+            <h2>3–4. SQL Execution &amp; Layers</h2>
+            <p>
+                Review <code>executeQuery()</code> vs <code>executeUpdate()</code>, cursor iteration,
+                mapping <code>ResultSet</code> to <code>List&lt;Slot&gt;</code>, and decoupling behind
+                <code>F01_SlotRepository</code>.
+            </p>
+            <div class="chapter-meta">Worked Ex 2 &amp; 3 · F01_SlotRepository · F03_SlotService</div>
+            <a class="btn btn-primary" th:href="@{/sql-execution}">Open Chapters 03–04</a>
+        </article>
+
+        <article class="card chapter-card">
+            <div class="badge-row">
+                <span class="badge badge-lo">LO5</span>
+                <span class="badge badge-pkg">c05_safe_data_access</span>
+            </div>
+            <h2>5. Safe Data Access</h2>
+            <p>
+                Defend against SQL injection using <code>PreparedStatement</code> placeholders
+                (<code>?</code>), 1-based parameter binding, reverse close order, and live search/insert.
+            </p>
+            <div class="chapter-meta">Worked Ex 4 · GET /slots/search · POST /slots/create</div>
+            <a class="btn btn-primary" th:href="@{/slots/search}">Open Chapter 05</a>
+        </article>
+
+        <article class="card chapter-card">
+            <div class="badge-row">
+                <span class="badge badge-lo">LO6</span>
+                <span class="badge badge-pkg">c06_springboot_datasource</span>
+            </div>
+            <h2>6. DataSource, HikariCP &amp; ORM</h2>
+            <p>
+                Compare manual <code>DriverManager</code>, explicit <code>@Bean DataSource</code>,
+                and Spring Boot auto-configuration, then preview ORM (JPA/Hibernate).
+            </p>
+            <div class="chapter-meta">F02_DataSourceRepo · F03_DatabaseTestRunner</div>
+            <a class="btn btn-primary" th:href="@{/orm-motivation}">Open Chapter 06</a>
+        </article>
+
+        <article class="card chapter-card">
+            <div class="badge-row">
+                <span class="badge badge-lo">SQL Setup</span>
+                <span class="badge badge-pkg">db/</span>
+            </div>
+            <h2>Database Scripts</h2>
+            <p>
+                Run <code>db/01_schema.sql</code> to create <code>notes_db</code> and the
+                <code>slots</code> table, then <code>db/02_seed.sql</code> to insert IDs
+                <code>101</code>–<code>103</code> (Java, Project, Design Clinic).
+            </p>
+            <div class="chapter-meta">01_schema.sql · 02_seed.sql</div>
+            <a class="btn btn-secondary" th:href="@{/connection}">Check DB Status</a>
+        </article>
+    </section>
+
+    <section class="card">
+        <h2>Quick-Run Standalone Java Demos (<code>main()</code>)</h2>
+        <p class="muted">
+            After setting <code>DB_PASSWORD</code> and seeding <code>notes_db</code>, compile once with
+            <code>./mvnw test-compile</code> (or <code>.\mvnw.cmd compile</code> on Windows) and run any
+            standalone JDBC example directly from your IDE or terminal:
+        </p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Chapter</th>
+                    <th>Class (<code>com.example.jdbcnotes.*</code>)</th>
+                    <th>What It Demonstrates</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><code>c02</code></td>
+                    <td><code>c02_jdbc_connection.F01_DriverManagerDemo</code></td>
+                    <td>Opens &amp; validates a direct JDBC connection with <code>try-with-resources</code></td>
+                </tr>
+                <tr>
+                    <td><code>c03</code></td>
+                    <td><code>c03_sql_execution.F01_PrintRecordsDemo</code></td>
+                    <td>Worked Ex 2: <code>while (rs.next())</code> printing table columns</td>
+                </tr>
+                <tr>
+                    <td><code>c03</code></td>
+                    <td><code>c03_sql_execution.F02_MapToObjectsDemo</code></td>
+                    <td>Worked Ex 3: Converts <code>ResultSet</code> rows into <code>List&lt;Slot&gt;</code></td>
+                </tr>
+                <tr>
+                    <td><code>c03</code></td>
+                    <td><code>c03_sql_execution.F03_ExecuteUpdateDemo</code></td>
+                    <td>Fixed <code>UPDATE</code> printing affected row count (<code>int</code>)</td>
+                </tr>
+                <tr>
+                    <td><code>c05</code></td>
+                    <td><code>c05_safe_data_access.F01_SqlInjectionDemo</code></td>
+                    <td>Safely tests <code>' OR '1'='1</code> via <code>PreparedStatement</code> (0 rows)</td>
+                </tr>
+                <tr>
+                    <td><code>c05</code></td>
+                    <td><code>c05_safe_data_access.F02_PreparedStmtSearch</code></td>
+                    <td>Worked Ex 4: 1-based <code>setString</code> &amp; <code>setTimestamp</code> binding</td>
+                </tr>
+                <tr>
+                    <td><code>c05</code></td>
+                    <td><code>c05_safe_data_access.F03_SafeInsertDemo</code></td>
+                    <td>Safe <code>INSERT</code> returning <code>AUTO_INCREMENT</code> key (reverse close order)</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    Study Notes (JDBC &amp; MySQL) · Spring Boot 4.x + Thymeleaf
+</footer>
+</body>
+</html>

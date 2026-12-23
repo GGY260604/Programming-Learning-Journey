@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LO3–4 · SQL Execution &amp; Object Mapping — JDBC Notes</title>
+    <link rel="stylesheet" th:href="@{/css/notes.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="nav-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-dot"></span>
+            JDBC Notes
+        </a>
+        <nav class="nav-links" aria-label="Study note chapters">
+            <a th:href="@{/}">Overview</a>
+            <a th:href="@{/storage}">LO1 Storage</a>
+            <a th:href="@{/connection}">LO2–3 Connection</a>
+            <a class="active" th:href="@{/sql-execution}">LO3–4 SQL &amp; Layers</a>
+            <a th:href="@{/slots/search}">LO5 Safe Access</a>
+            <a th:href="@{/orm-motivation}">LO6 DataSource &amp; ORM</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <section class="page-intro">
+        <div class="badge-row">
+            <span class="badge badge-lo">LO3 &amp; LO4</span>
+            <span class="badge badge-pkg">c03_sql_execution/01_records_and_mapping.html</span>
+        </div>
+        <h1>SQL Execution, <code>ResultSet</code> Mapping &amp; Layered Integration</h1>
+        <p>
+            Understand the difference between <code>executeQuery()</code> and <code>executeUpdate()</code>,
+            map rows into independent <code>List&lt;Slot&gt;</code> objects before closing database
+            resources, and isolate SQL inside <code>F02_JdbcSlotRepository</code>.
+        </p>
+    </section>
+
+    <div class="grid-2">
+        <article class="card">
+            <h2><code>executeQuery()</code> — Reading Rows</h2>
+            <p class="muted">Used for <code>SELECT</code>. Returns a <code>ResultSet</code> cursor positioned <em>before row 1</em>.</p>
+<pre><code>try (Connection conn = DriverManager.getConnection(url, user, password);
+     Statement stmt = conn.createStatement();
+     ResultSet rs = stmt.executeQuery(
+         "SELECT id, service, location, starts_at FROM slots ORDER BY id")) {
+    while (rs.next()) {
+        slots.add(mapRow(rs));
+    }
+}</code></pre>
+            <div class="callout callout-warn">
+                <strong>Pitfall:</strong> Calling <code>rs.getString(...)</code> before
+                <code>rs.next()</code> throws <em>Before start of result set</em>.
+                Never return a <code>ResultSet</code> from a repository method!
+            </div>
+        </article>
+
+        <article class="card">
+            <h2><code>executeUpdate()</code> — Modifying Rows</h2>
+            <p class="muted">Used for <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>. Returns an <code>int</code> row count.</p>
+<pre><code>String sql = "UPDATE slots SET location = 'Lab A-205' WHERE id = 101";
+try (Connection conn = DriverManager.getConnection(url, user, password);
+     Statement stmt = conn.createStatement()) {
+    int rowsAffected = stmt.executeUpdate(sql);
+    System.out.println("Rows affected: " + rowsAffected);
+}</code></pre>
+            <div class="callout callout-warn">
+                <strong>Pitfall:</strong> Returning <code>0</code> is <em>not</em> an exception—it means
+                no row matched <code>WHERE</code>. Always check <code>rowsAffected</code>.
+            </div>
+        </article>
+    </div>
+
+    <section class="card">
+        <h2>Live Output Mapped via Layered Architecture (<code>c04_layered_integration</code>)</h2>
+        <div class="layer-stack">
+            <div class="layer-box"><strong>Web Controller</strong> (<code>HomeController</code>) — calls <code>F03_SlotService.getAllSlots()</code></div>
+            <div class="layer-arrow">↓</div>
+            <div class="layer-box"><strong>Service</strong> (<code>F03_SlotService</code>) — depends only on interface <code>F01_SlotRepository</code></div>
+            <div class="layer-arrow">↓</div>
+            <div class="layer-box"><strong>Repository</strong> (<code>F02_JdbcSlotRepository</code>) — runs SQL, maps <code>ResultSet → Slot</code>, hides <code>SQLException</code></div>
+        </div>
+
+        <div class="callout callout-danger" th:unless="${dbOnline}">
+            <strong>MySQL Offline:</strong> <span th:text="${dbError}">Check connection settings.</span>
+            Visit <a th:href="@{/connection}">/connection</a> for troubleshooting steps.
+        </div>
+
+        <div class="table-wrap" style="margin-top: 1rem;" th:if="${dbOnline}">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID (<code>id</code>)</th>
+                    <th>Service (<code>service</code>)</th>
+                    <th>Location (<code>location</code>)</th>
+                    <th>Starts At (<code>starts_at → startsAt</code>)</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(slots)}">
+                    <td colspan="4" class="muted">No rows found in <code>slots</code>. Run <code>db/02_seed.sql</code>.</td>
+                </tr>
+                <tr th:each="slot : ${slots}">
+                    <td><code th:text="${slot.id}">101</code></td>
+                    <td th:text="${slot.service}">Java Clinic</td>
+                    <td th:text="${slot.location}">Lab A-201</td>
+                    <td th:text="${#temporals.format(slot.startsAt, 'yyyy-MM-dd HH:mm')}">2026-10-12 09:00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    Study Notes (JDBC &amp; MySQL) · Next:
+    <a th:href="@{/slots/search}">Chapter 05 — Safe Data Access →</a>
+</footer>
+</body>
+</html>

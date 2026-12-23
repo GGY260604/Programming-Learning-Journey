@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LO2–3 · JDBC Connection Status — JDBC Notes</title>
+    <link rel="stylesheet" th:href="@{/css/notes.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="nav-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-dot"></span>
+            JDBC Notes
+        </a>
+        <nav class="nav-links" aria-label="Study note chapters">
+            <a th:href="@{/}">Overview</a>
+            <a th:href="@{/storage}">LO1 Storage</a>
+            <a class="active" th:href="@{/connection}">LO2–3 Connection</a>
+            <a th:href="@{/sql-execution}">LO3–4 SQL &amp; Layers</a>
+            <a th:href="@{/slots/search}">LO5 Safe Access</a>
+            <a th:href="@{/orm-motivation}">LO6 DataSource &amp; ORM</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <section class="page-intro">
+        <div class="badge-row">
+            <span class="badge badge-lo">LO2 &amp; LO3</span>
+            <span class="badge badge-pkg">c02_jdbc_connection/01_connection_status.html</span>
+            <span class="badge badge-ok" th:if="${connected}">Connected</span>
+            <span class="badge badge-off" th:unless="${connected}">Disconnected</span>
+        </div>
+        <h1>JDBC Architecture, URL Breakdown &amp; Live Status</h1>
+        <p>
+            JDBC defines vendor-neutral Java interfaces (<code>java.sql.*</code>). At runtime,
+            <code>mysql-connector-j</code> implements those interfaces to speak MySQL's wire protocol.
+            No application class imports <code>com.mysql.*</code> directly.
+        </p>
+    </section>
+
+    <section class="card">
+        <h2>JDBC URL Breakdown</h2>
+        <p>Configured URL: <code th:text="${jdbcUrl}">jdbc:mysql://localhost:3306/notes_db</code></p>
+        <div class="url-parts">
+            <div class="url-part">
+                <div class="label">Protocol</div>
+                <div class="value" th:text="${urlParts.protocol}">jdbc</div>
+            </div>
+            <div class="url-part">
+                <div class="label">Subprotocol (Driver)</div>
+                <div class="value" th:text="${urlParts.subprotocol}">mysql</div>
+            </div>
+            <div class="url-part">
+                <div class="label">Host</div>
+                <div class="value" th:text="${urlParts.host}">localhost</div>
+            </div>
+            <div class="url-part">
+                <div class="label">Port</div>
+                <div class="value" th:text="${urlParts.port}">3306</div>
+            </div>
+            <div class="url-part">
+                <div class="label">Database / Catalog</div>
+                <div class="value" th:text="${urlParts.database}">notes_db</div>
+            </div>
+        </div>
+        <p class="muted" style="margin-top: 0.85rem;">
+            Username: <code th:text="${username}">db_user</code> · Password:
+            <code>${DB_PASSWORD}</code> (read from environment variable; intentionally never displayed).
+        </p>
+    </section>
+
+    <section class="card" th:if="${connected}">
+        <h2>Live Database Metadata</h2>
+        <div class="callout callout-ok">
+            <strong>Success:</strong> Borrowed a pooled connection via <code>javax.sql.DataSource</code>
+            and confirmed <code>conn.isValid(2) == true</code>.
+        </div>
+        <div class="table-wrap">
+            <table>
+                <tbody>
+                <tr>
+                    <th>Current Catalog</th>
+                    <td><code th:text="${catalog}">notes_db</code></td>
+                </tr>
+                <tr>
+                    <th>Database Product</th>
+                    <td th:text="${productName + ' ' + productVersion}">MySQL</td>
+                </tr>
+                <tr>
+                    <th>JDBC Driver</th>
+                    <td th:text="${driverName + ' ' + driverVersion}">MySQL Connector/J</td>
+                </tr>
+                <tr>
+                    <th>DataSource Bean</th>
+                    <td><code th:text="${dataSourceClass}">com.zaxxer.hikari.HikariDataSource</code></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" th:unless="${connected}">
+        <h2>Connection Failed — Troubleshooting Checklist</h2>
+        <div class="callout callout-danger">
+            <strong>SQLState:</strong> <span th:text="${sqlState}">N/A</span> ·
+            <strong>ErrorCode:</strong> <span th:text="${errorCode}">N/A</span><br>
+            <span th:text="${errorMessage}">Unable to connect.</span>
+        </div>
+        <ul>
+            <li>Confirm the MySQL server service is running on <code>localhost:3306</code>.</li>
+            <li>Execute <code>db/01_schema.sql</code> and <code>db/02_seed.sql</code> to create <code>notes_db.slots</code>.</li>
+            <li>Verify <code>db_user</code> exists with privileges on <code>notes_db.*</code> and <code>DB_PASSWORD</code> matches.</li>
+            <li>Re-run the standalone demo <code>F01_DriverManagerDemo</code> to isolate driver vs Spring configuration issues.</li>
+        </ul>
+    </section>
+
+    <section class="card">
+        <h2>Standalone Pattern: <code>DriverManager</code> + <code>try-with-resources</code></h2>
+        <p class="muted">
+            Excerpt from <code>c02_jdbc_connection/F01_DriverManagerDemo.java</code> (JDBC 4.0+ discovers
+            the driver automatically without <code>Class.forName(...)</code>):
+        </p>
+<pre><code>try (Connection conn = DriverManager.getConnection(url, user, password)) {
+    DatabaseMetaData meta = conn.getMetaData();
+    System.out.println("Connected to: " + conn.getCatalog());
+    System.out.println("Valid: " + conn.isValid(2));
+}</code></pre>
+    </section>
+</main>
+
+<footer class="site-footer">
+    Study Notes (JDBC &amp; MySQL) · Next:
+    <a th:href="@{/sql-execution}">Chapters 03–04 — SQL Execution &amp; Layers →</a>
+</footer>
+</body>
+</html>

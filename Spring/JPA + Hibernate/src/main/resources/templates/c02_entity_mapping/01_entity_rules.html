@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 02 — Entity Mapping</title>
+    <link rel="stylesheet" th:href="@{/css/notes.css}">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" th:href="@{/}">jpa-hibernate-notes</a>
+        <nav class="nav-links">
+            <a th:href="@{/}">Index</a>
+            <a th:href="@{/c01/stack}">01 Stack</a>
+            <a th:href="@{/c02/entities}" class="active">02 Entities</a>
+            <a th:href="@{/c03/slots}">03 CRUD</a>
+            <a th:href="@{/c04/search}">04 Queries</a>
+            <a th:href="@{/c05/bookings}">05 Relations</a>
+            <a th:href="@{/c06/transactions}">06 Transactions</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <section class="page-header">
+        <p class="eyebrow">c02_entity_mapping / 01_entity_rules.html</p>
+        <h1>Entity Mapping Rules &amp; @Transient Fields</h1>
+        <p>Using <code>jakarta.persistence.*</code> annotations with <code>spring.jpa.hibernate.ddl-auto=validate</code> to verify Java entities against MySQL tables.</p>
+    </section>
+
+    <section class="card">
+        <h2>Annotation Rules &amp; Common Pitfalls</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Annotation / Rule</th>
+                    <th>Snippet</th>
+                    <th>Why It Matters &amp; Pitfall</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="rule : ${rules}">
+                    <td><strong th:text="${rule.annotation}">@Entity</strong></td>
+                    <td><code th:text="${rule.example}">example</code></td>
+                    <td th:text="${rule.purposeAndPitfall}">Purpose</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="grid-2">
+        <div class="card">
+            <h2>Live <code>F02_Slot</code> Rows + Computed <code>@Transient status</code></h2>
+            <p class="muted">Notice the <code>slots</code> table has no <code>status</code> column — it is calculated on the fly from <code>starts_at</code>.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Location</th>
+                        <th>starts_at</th>
+                        <th>@Transient status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="slot : ${slots}">
+                        <td th:text="${slot.id}">101</td>
+                        <td th:text="${slot.title}">Title</td>
+                        <td th:text="${slot.location}">Room</td>
+                        <td th:text="${#temporals.format(slot.startsAt, 'yyyy-MM-dd HH:mm')}">2027-01-15 14:00</td>
+                        <td>
+                            <span class="badge" th:classappend="' ' + ${slot.status.cssClass}"
+                                  th:text="${slot.status.label}">Upcoming</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(slots)}">
+                        <td colspan="5" class="muted">No slots found. Run <code>db/02_seed.sql</code> to populate sample rows.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Live <code>F03_Student</code> Rows (Surrogate PK vs Business Key)</h2>
+            <p class="muted"><code>id</code> uses <code>GenerationType.IDENTITY</code>; <code>matric_no</code> and <code>email</code> are enforced as <code>UNIQUE NOT NULL</code>.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>matric_no</th>
+                        <th>full_name</th>
+                        <th>email</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="st : ${students}">
+                        <td th:text="${st.id}">1</td>
+                        <td><code th:text="${st.matricNo}">A2300101</code></td>
+                        <td th:text="${st.fullName}">Name</td>
+                        <td th:text="${st.email}">email</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(students)}">
+                        <td colspan="4" class="muted">No students found. Run <code>db/02_seed.sql</code>.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

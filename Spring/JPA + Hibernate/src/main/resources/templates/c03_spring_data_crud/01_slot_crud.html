@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 03 — Spring Data CRUD &amp; Optional</title>
+    <link rel="stylesheet" th:href="@{/css/notes.css}">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" th:href="@{/}">jpa-hibernate-notes</a>
+        <nav class="nav-links">
+            <a th:href="@{/}">Index</a>
+            <a th:href="@{/c01/stack}">01 Stack</a>
+            <a th:href="@{/c02/entities}">02 Entities</a>
+            <a th:href="@{/c03/slots}" class="active">03 CRUD</a>
+            <a th:href="@{/c04/search}">04 Queries</a>
+            <a th:href="@{/c05/bookings}">05 Relations</a>
+            <a th:href="@{/c06/transactions}">06 Transactions</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <section class="page-header">
+        <p class="eyebrow">c03_spring_data_crud / 01_slot_crud.html</p>
+        <h1>Spring Data JPA CRUD &amp; Optional</h1>
+        <p>Live web actions backed by <code>JpaRepository&lt;F02_Slot, Long&gt;</code>: <code>save()</code>, <code>findAll()</code>, <code>findById()</code>, dirty-check update, <code>deleteById()</code>, <code>existsById()</code>, and <code>count()</code>.</p>
+    </section>
+
+    <div class="alert alert-ok" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <div class="alert alert-err" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+    <div class="stat-row">
+        <div class="stat-pill">
+            <div class="label">slotRepository.count()</div>
+            <div class="value" th:text="${totalCount}">4</div>
+        </div>
+    </div>
+
+    <section class="grid-2">
+        <div class="card">
+            <h2>Create Slot — <code>save()</code></h2>
+            <form th:action="@{/c03/slots}" method="post" class="form-grid">
+                <div>
+                    <label for="title">Title</label>
+                    <input id="title" name="title" type="text" required placeholder="Hibernate Cache Clinic">
+                </div>
+                <div>
+                    <label for="location">Location</label>
+                    <input id="location" name="location" type="text" required placeholder="Room B-302">
+                </div>
+                <div>
+                    <label for="startsAt">Starts At</label>
+                    <input id="startsAt" name="startsAt" type="datetime-local" required
+                           th:value="${#temporals.format(defaultStartsAt, 'yyyy-MM-dd''T''HH:mm')}">
+                </div>
+                <div>
+                    <label for="capacity">Capacity</label>
+                    <input id="capacity" name="capacity" type="number" min="1" value="4" required>
+                </div>
+                <div>
+                    <button type="submit">Save Slot</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Lookup by ID — <code>existsById()</code> &amp; <code>Optional findById()</code></h2>
+            <form th:action="@{/c03/slots}" method="get" class="inline-form">
+                <input name="lookupId" type="number" min="1" placeholder="e.g. 102 or 999" th:value="${lookupId}" required>
+                <button type="submit" class="btn-secondary">Check ID</button>
+            </form>
+            <div th:if="${lookupId != null}" style="margin-top: 0.75rem;">
+                <p style="margin: 0;">
+                    <code>existsById(<span th:text="${lookupId}"></span>)</code> →
+                    <strong th:text="${lookupExists}">true</strong>
+                </p>
+                <p th:if="${lookupSlot != null}" class="muted" style="margin: 0.25rem 0 0;">
+                    <code>findById</code> returned <code>Optional.of(...)</code>:
+                    <strong th:text="${lookupSlot.title}"></strong> at <span th:text="${lookupSlot.location}"></span>.
+                </p>
+                <p th:if="${lookupSlot == null}" class="muted" style="margin: 0.25rem 0 0;">
+                    <code>findById</code> returned <code>Optional.empty()</code> — handled safely without <code>NoSuchElementException</code>.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>All Slots — <code>findAllByOrderByStartsAtAsc()</code>, Update Location &amp; Delete</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Location</th>
+                    <th>Starts At</th>
+                    <th>Cap</th>
+                    <th>Status</th>
+                    <th>Update Location (Dirty Check)</th>
+                    <th>Delete</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="slot : ${slots}">
+                    <td th:text="${slot.id}">101</td>
+                    <td th:text="${slot.title}">Title</td>
+                    <td th:text="${slot.location}">Room</td>
+                    <td th:text="${#temporals.format(slot.startsAt, 'yyyy-MM-dd HH:mm')}">2027-01-15 14:00</td>
+                    <td th:text="${slot.capacity}">3</td>
+                    <td>
+                        <span class="badge" th:classappend="' ' + ${slot.status.cssClass}"
+                              th:text="${slot.status.label}">Upcoming</span>
+                    </td>
+                    <td>
+                        <form th:action="@{/c03/slots/{id}/location(id=${slot.id})}" method="post" class="inline-form">
+                            <input type="text" name="location" required th:value="${slot.location}" aria-label="New location">
+                            <button type="submit" class="btn-secondary btn-sm">Update</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form th:action="@{/c03/slots/{id}/delete(id=${slot.id})}" method="post">
+                            <button type="submit" class="btn-danger btn-sm">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="muted" style="margin: 0.75rem 0 0;">
+            Tip: Try deleting booked slot <code>101</code> vs unbooked slot <code>104</code> (or a slot you just created) to see MySQL's foreign-key protection raise <code>DataIntegrityViolationException</code>.
+        </p>
+    </section>
+</main>
+</body>
+</html>

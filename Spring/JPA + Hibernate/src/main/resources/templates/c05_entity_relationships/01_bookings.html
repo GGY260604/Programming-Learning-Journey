@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 05 — Entity Relationships</title>
+    <link rel="stylesheet" th:href="@{/css/notes.css}">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" th:href="@{/}">jpa-hibernate-notes</a>
+        <nav class="nav-links">
+            <a th:href="@{/}">Index</a>
+            <a th:href="@{/c01/stack}">01 Stack</a>
+            <a th:href="@{/c02/entities}">02 Entities</a>
+            <a th:href="@{/c03/slots}">03 CRUD</a>
+            <a th:href="@{/c04/search}">04 Queries</a>
+            <a th:href="@{/c05/bookings}" class="active">05 Relations</a>
+            <a th:href="@{/c06/transactions}">06 Transactions</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <section class="page-header">
+        <p class="eyebrow">c05_entity_relationships / 01_bookings.html</p>
+        <h1>Unidirectional <code>@ManyToOne</code>, <code>@JoinColumn</code> &amp; <code>@Enumerated</code></h1>
+        <p><code>F02_Booking</code> owns both foreign keys (<code>student_id</code>, <code>slot_id</code>) with <code>FetchType.LAZY</code>, while <code>status</code> persists as <code>VARCHAR</code> via <code>EnumType.STRING</code>.</p>
+    </section>
+
+    <div class="alert alert-ok" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <div class="alert alert-err" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+    <section class="grid-2">
+        <div class="card">
+            <h2>Create Booking (<code>@ManyToOne</code> FK Persistence)</h2>
+            <form th:action="@{/c05/bookings}" method="post" class="form-grid">
+                <div>
+                    <label for="studentId">Student (student_id)</label>
+                    <select id="studentId" name="studentId" required>
+                        <option th:each="st : ${students}" th:value="${st.id}"
+                                th:text="${st.id + ' — ' + st.fullName + ' (' + st.matricNo + ')'}"></option>
+                    </select>
+                </div>
+                <div>
+                    <label for="slotId">Slot (slot_id)</label>
+                    <select id="slotId" name="slotId" required>
+                        <option th:each="sl : ${slots}" th:value="${sl.id}"
+                                th:text="${sl.id + ' — ' + sl.title + ' [' + sl.location + ']'}"></option>
+                    </select>
+                </div>
+                <div>
+                    <label for="notes">Notes (optional)</label>
+                    <input id="notes" name="notes" type="text" placeholder="Questions about JOIN FETCH">
+                </div>
+                <div>
+                    <button type="submit">Book Slot</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Derived Queries Across Relationships</h2>
+            <form th:action="@{/c05/bookings}" method="get" class="inline-form" style="margin-bottom: 0.75rem;">
+                <select name="studentId" aria-label="Filter by student">
+                    <option value="">All students</option>
+                    <option th:each="st : ${students}" th:value="${st.id}"
+                            th:selected="${selectedStudentId != null and selectedStudentId == st.id}"
+                            th:text="${st.fullName + ' (id=' + st.id + ')'}"></option>
+                </select>
+                <button type="submit" class="btn-secondary">Filter (findByStudent_Id)</button>
+            </form>
+
+            <form th:action="@{/c05/bookings}" method="get" class="inline-form">
+                <select name="checkSlotId" aria-label="Check slot confirmed bookings">
+                    <option th:each="sl : ${slots}" th:value="${sl.id}"
+                            th:selected="${checkSlotId != null and checkSlotId == sl.id}"
+                            th:text="${'Slot ' + sl.id + ' — ' + sl.location}"></option>
+                </select>
+                <button type="submit" class="btn-secondary">existsBySlot_IdAndStatus</button>
+            </form>
+
+            <p th:if="${derivedStudentBookingCount != null}" class="muted" style="margin: 0.65rem 0 0;">
+                <code>findByStudent_Id(<span th:text="${selectedStudentId}"></span>)</code> returned
+                <strong th:text="${derivedStudentBookingCount}">0</strong> booking(s).
+            </p>
+            <div th:if="${checkSlotId != null}" class="alert alert-info" style="margin: 0.65rem 0 0;">
+                <code>existsBySlot_IdAndStatus(<span th:text="${checkSlotId}"></span>, CONFIRMED)</code> →
+                <strong th:text="${hasConfirmed}">true</strong>
+                (confirmed count: <strong th:text="${confirmedCount}">1</strong>).
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Bookings (Loaded with JPQL <code>JOIN FETCH</code> to Prevent N+1)</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Student</th>
+                    <th>Slot</th>
+                    <th>Status (VARCHAR)</th>
+                    <th>Booked At</th>
+                    <th>Notes</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="b : ${bookings}">
+                    <td th:text="${b.id}">1</td>
+                    <td>
+                        <strong th:text="${b.student.fullName}">Name</strong><br>
+                        <span class="muted" th:text="${b.student.matricNo}">A2300101</span>
+                    </td>
+                    <td>
+                        <strong th:text="${'#' + b.slot.id + ' ' + b.slot.title}">#101 Title</strong><br>
+                        <span class="muted" th:text="${b.slot.location}">Room</span>
+                    </td>
+                    <td>
+                        <span class="badge" th:classappend="' ' + ${b.status.cssClass}"
+                              th:text="${b.status.name()}">CONFIRMED</span>
+                    </td>
+                    <td th:text="${#temporals.format(b.bookedAt, 'yyyy-MM-dd HH:mm')}">2026-12-20 11:00</td>
+                    <td th:text="${b.notes != null ? b.notes : '—'}">—</td>
+                    <td>
+                        <form th:if="${b.status.name() == 'CONFIRMED'}"
+                              th:action="@{/c05/bookings/{id}/cancel(id=${b.id})}" method="post">
+                            <button type="submit" class="btn-secondary btn-sm">Cancel</button>
+                        </form>
+                        <span th:if="${b.status.name() == 'CANCELLED'}" class="muted">Done</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(bookings)}">
+                    <td colspan="7" class="muted">No bookings matched.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

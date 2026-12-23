@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 04 — Derived Queries &amp; JPQL</title>
+    <link rel="stylesheet" th:href="@{/css/notes.css}">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" th:href="@{/}">jpa-hibernate-notes</a>
+        <nav class="nav-links">
+            <a th:href="@{/}">Index</a>
+            <a th:href="@{/c01/stack}">01 Stack</a>
+            <a th:href="@{/c02/entities}">02 Entities</a>
+            <a th:href="@{/c03/slots}">03 CRUD</a>
+            <a th:href="@{/c04/search}" class="active">04 Queries</a>
+            <a th:href="@{/c05/bookings}">05 Relations</a>
+            <a th:href="@{/c06/transactions}">06 Transactions</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <section class="page-header">
+        <p class="eyebrow">c04_derived_and_jpql / 01_slot_search.html</p>
+        <h1>Derived Query Methods &amp; JPQL <code>@Query</code></h1>
+        <p>Compare anti-pattern Java-side filtering against DB-side derived queries and explicit JPQL with named <code>:loc</code> / <code>:time</code> parameters bound via <code>@Param</code>.</p>
+    </section>
+
+    <section class="card">
+        <h2>Query Parameters</h2>
+        <form th:action="@{/c04/search}" method="get" class="form-grid">
+            <div>
+                <label for="mode">Standalone Query Mode</label>
+                <select id="mode" name="mode">
+                    <option value="compare" th:selected="${mode == 'compare'}">All ordered (OrderByStartsAtAsc)</option>
+                    <option value="exact" th:selected="${mode == 'exact'}">Exact location (findByLocation vs @Query)</option>
+                    <option value="startingWith" th:selected="${mode == 'startingWith'}">Prefix (StartingWith)</option>
+                    <option value="after" th:selected="${mode == 'after'}">After timestamp (After)</option>
+                    <option value="before" th:selected="${mode == 'before'}">Before timestamp (Before)</option>
+                    <option value="between" th:selected="${mode == 'between'}">Range (Between vs @Query)</option>
+                    <option value="or" th:selected="${mode == 'or'}">Location OR Title (Or)</option>
+                    <option value="ordered" th:selected="${mode == 'ordered'}">Containing + OrderByStartsAtAsc</option>
+                </select>
+            </div>
+            <div>
+                <label for="location">Location (:loc)</label>
+                <input id="location" name="location" type="text" th:value="${location}">
+            </div>
+            <div>
+                <label for="keyword">OR Keyword</label>
+                <input id="keyword" name="keyword" type="text" th:value="${keyword}">
+            </div>
+            <div>
+                <label for="after">After / Start (:time)</label>
+                <input id="after" name="after" type="datetime-local"
+                       th:value="${#temporals.format(after, 'yyyy-MM-dd''T''HH:mm')}">
+            </div>
+            <div>
+                <label for="before">Before / End</label>
+                <input id="before" name="before" type="datetime-local"
+                       th:value="${#temporals.format(before, 'yyyy-MM-dd''T''HH:mm')}">
+            </div>
+            <div>
+                <button type="submit">Run Queries</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Side-by-Side Comparison: Upcoming Slots Matching <code><span th:text="${location}"></span></code> After <code><span th:text="${#temporals.format(after, 'yyyy-MM-dd HH:mm')}"></span></code></h2>
+        <p class="muted">Total upcoming slots counted in SQL via <code>countUpcomingSlotsJpql(:time)</code>: <strong th:text="${comparison.upcomingTotalCount}">0</strong></p>
+
+        <div class="grid-3">
+            <div class="card" style="margin-bottom: 0;">
+                <span class="badge badge-warn">Anti-Pattern at Scale</span>
+                <h3 style="margin-top: 0.45rem;">1. Java Stream Filtering</h3>
+                <p class="muted">Loaded <strong th:text="${comparison.totalRowsLoadedForJavaFilter}">4</strong> rows from MySQL via <code>findAll()</code>, then discarded non-matches in RAM.</p>
+                <ul>
+                    <li th:each="s : ${comparison.javaFiltered}" th:text="${s.id + ': ' + s.location + ' (' + #temporals.format(s.startsAt, 'yyyy-MM-dd') + ')'}"></li>
+                    <li th:if="${#lists.isEmpty(comparison.javaFiltered)}" class="muted">No matches</li>
+                </ul>
+            </div>
+
+            <div class="card" style="margin-bottom: 0;">
+                <span class="badge badge-ok">DB-Side (Derived)</span>
+                <h3 style="margin-top: 0.45rem;">2. Derived Query Method</h3>
+                <p class="muted"><code>findByLocationContainingIgnoreCaseAndStartsAtAfterOrderByStartsAtAsc</code></p>
+                <ul>
+                    <li th:each="s : ${comparison.derivedQueryResult}" th:text="${s.id + ': ' + s.location + ' (' + #temporals.format(s.startsAt, 'yyyy-MM-dd') + ')'}"></li>
+                    <li th:if="${#lists.isEmpty(comparison.derivedQueryResult)}" class="muted">No matches</li>
+                </ul>
+            </div>
+
+            <div class="card" style="margin-bottom: 0;">
+                <span class="badge badge-accent">DB-Side (JPQL)</span>
+                <h3 style="margin-top: 0.45rem;">3. @Query JPQL + @Param</h3>
+                <p class="muted"><code>SELECT s FROM F02_Slot s WHERE ... :loc ... :time</code></p>
+                <ul>
+                    <li th:each="s : ${comparison.jpqlQueryResult}" th:text="${s.id + ': ' + s.location + ' (' + #temporals.format(s.startsAt, 'yyyy-MM-dd') + ')'}"></li>
+                    <li th:if="${#lists.isEmpty(comparison.jpqlQueryResult)}" class="muted">No matches</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 th:text="${modeLabel}">Selected Mode Result</h2>
+        <pre th:text="${modeQueryHint}">SELECT ...</pre>
+        <div class="table-wrap" style="margin-top: 0.85rem;">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Location</th>
+                    <th>starts_at</th>
+                    <th>Capacity</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${modeResults}">
+                    <td th:text="${s.id}">101</td>
+                    <td th:text="${s.title}">Title</td>
+                    <td th:text="${s.location}">Location</td>
+                    <td th:text="${#temporals.format(s.startsAt, 'yyyy-MM-dd HH:mm')}">2027-01-15 14:00</td>
+                    <td th:text="${s.capacity}">3</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(modeResults)}">
+                    <td colspan="5" class="muted">No matching rows returned by MySQL.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="muted" th:if="${!#lists.isEmpty(modeJpqlMirror)}" style="margin-top: 0.75rem;">
+            Matching <code>@Query</code> JPQL result count: <strong th:text="${#lists.size(modeJpqlMirror)}">0</strong> (identical to derived query).
+        </p>
+    </section>
+</main>
+</body>
+</html>

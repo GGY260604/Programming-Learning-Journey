@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 01 — ORM &amp; Persistence Stack</title>
+    <link rel="stylesheet" th:href="@{/css/notes.css}">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" th:href="@{/}">jpa-hibernate-notes</a>
+        <nav class="nav-links">
+            <a th:href="@{/}">Index</a>
+            <a th:href="@{/c01/stack}" class="active">01 Stack</a>
+            <a th:href="@{/c02/entities}">02 Entities</a>
+            <a th:href="@{/c03/slots}">03 CRUD</a>
+            <a th:href="@{/c04/search}">04 Queries</a>
+            <a th:href="@{/c05/bookings}">05 Relations</a>
+            <a th:href="@{/c06/transactions}">06 Transactions</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <section class="page-header">
+        <p class="eyebrow">c01_orm_and_stack / 01_stack_overview.html</p>
+        <h1>ORM Concepts &amp; The Layered Persistence Stack</h1>
+        <p>Understand why JPA, Hibernate, Spring Data JPA, and JDBC are distinct layers that work together rather than competing replacements.</p>
+    </section>
+
+    <section class="card">
+        <h2>End-to-End Request Flow</h2>
+        <div class="stack-list">
+            <th:block th:each="layer, iter : ${stackLayers}">
+                <div class="stack-layer">
+                    <div class="stack-order" th:text="${layer.order}">1</div>
+                    <div>
+                        <h3 th:text="${layer.name}">Layer Name</h3>
+                        <p style="margin: 0 0 0.25rem;" th:text="${layer.role}">Role</p>
+                        <p class="muted" style="margin: 0;">
+                            <strong>In this project:</strong> <code th:text="${layer.exampleInProject}">Example</code>
+                            &nbsp;|&nbsp;
+                            <strong>Key rule:</strong> <span th:text="${layer.keyRule}">Rule</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="stack-arrow" th:if="${!iter.last}">↓</div>
+            </th:block>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Object-Relational Impedance Mismatch</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Topic</th>
+                    <th>Java Object World</th>
+                    <th>SQL Relational World</th>
+                    <th>How ORM / JPA Bridges It</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${mismatches}">
+                    <td><strong th:text="${item.topic}">Topic</strong></td>
+                    <td th:text="${item.javaSide}">Java</td>
+                    <td th:text="${item.sqlSide}">SQL</td>
+                    <td th:text="${item.howOrmHelps}">Bridge</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>ORM Benefits vs Limitations</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Benefit</th>
+                    <th>Limitation / Trade-off</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="t : ${tradeOffs}">
+                    <td th:text="${t.benefit}">Benefit</td>
+                    <td th:text="${t.limitation}">Limitation</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

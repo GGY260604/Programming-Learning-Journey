@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LO1 · Persistence Basics — JDBC Notes</title>
+    <link rel="stylesheet" th:href="@{/css/notes.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="nav-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-dot"></span>
+            JDBC Notes
+        </a>
+        <nav class="nav-links" aria-label="Study note chapters">
+            <a th:href="@{/}">Overview</a>
+            <a class="active" th:href="@{/storage}">LO1 Storage</a>
+            <a th:href="@{/connection}">LO2–3 Connection</a>
+            <a th:href="@{/sql-execution}">LO3–4 SQL &amp; Layers</a>
+            <a th:href="@{/slots/search}">LO5 Safe Access</a>
+            <a th:href="@{/orm-motivation}">LO6 DataSource &amp; ORM</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <section class="page-intro">
+        <div class="badge-row">
+            <span class="badge badge-lo">LO1</span>
+            <span class="badge badge-pkg">c01_persistence_basics/01_storage_comparison.html</span>
+        </div>
+        <h1>In-Memory Limits &amp; Storage Alternatives</h1>
+        <p>
+            This page is backed by <code>F01_InMemorySlotRepo</code> (a plain Java <code>ArrayList</code>
+            in heap memory). Add a slot below and click <strong>Simulate Restart</strong>—or restart
+            the Spring Boot process—to experience why production applications need durable storage.
+        </p>
+    </section>
+
+    <div class="callout callout-ok" th:if="${notice}" th:text="${notice}"></div>
+    <div class="callout callout-danger" th:if="${error}" th:text="${error}"></div>
+
+    <section class="card">
+        <h2>Storage Alternatives Compared</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Survives Restart?</th>
+                    <th>Concurrent Users / Multi-Instance</th>
+                    <th>Structured Queries &amp; Constraints</th>
+                    <th>Typical Fit</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><strong>In-Memory List / Map</strong></td>
+                    <td>No (RAM wiped on exit)</td>
+                    <td>Single JVM only; needs manual sync</td>
+                    <td>Manual loops / streams only</td>
+                    <td>Prototypes, unit tests, caches</td>
+                </tr>
+                <tr>
+                    <td><strong>Flat Files (CSV / JSON)</strong></td>
+                    <td>Yes</td>
+                    <td>Poor (write races, full-file rewrites)</td>
+                    <td>No indexes or schema constraints</td>
+                    <td>Small exports, config files</td>
+                </tr>
+                <tr>
+                    <td><strong>Embedded DB (SQLite / H2)</strong></td>
+                    <td>Yes (file mode)</td>
+                    <td>Limited concurrent writers</td>
+                    <td>Full SQL support</td>
+                    <td>Desktop tools, automated tests</td>
+                </tr>
+                <tr>
+                    <td><strong>Relational DBMS (MySQL)</strong></td>
+                    <td>Yes (durable disk + logs)</td>
+                    <td>High (ACID transactions &amp; locking)</td>
+                    <td>PKs, NOT NULL, indexes, SQL joins</td>
+                    <td>Multi-user web apps &amp; APIs</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="badge-row" style="justify-content: space-between;">
+            <h2 style="margin: 0;">Live In-Memory <code>ArrayList&lt;Slot&gt;</code>
+                (<span th:text="${slotCount}">0</span> items in RAM)</h2>
+            <form method="post" th:action="@{/storage/reset}">
+                <button class="btn btn-danger" type="submit">Simulate Restart (Wipe RAM)</button>
+            </form>
+        </div>
+
+        <div class="table-wrap" style="margin-top: 0.9rem;">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Service</th>
+                    <th>Location</th>
+                    <th>Starts At</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="slot : ${slots}">
+                    <td><code th:text="${slot.id}">101</code></td>
+                    <td th:text="${slot.service}">Java Clinic</td>
+                    <td th:text="${slot.location}">Lab A-201</td>
+                    <td th:text="${#temporals.format(slot.startsAt, 'yyyy-MM-dd HH:mm')}">2026-10-12 09:00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Add a Slot (Stored in RAM Only)</h2>
+        <form class="form-row" method="post" th:action="@{/storage/add}">
+            <div class="field">
+                <label for="service">Service</label>
+                <input id="service" name="service" type="text" placeholder="e.g., Debugging Clinic" required>
+            </div>
+            <div class="field">
+                <label for="location">Location</label>
+                <input id="location" name="location" type="text" placeholder="e.g., Lab C-102" required>
+            </div>
+            <div class="field">
+                <label for="startsAt">Starts At</label>
+                <input id="startsAt" name="startsAt" type="datetime-local" value="2026-10-16T10:00" required>
+            </div>
+            <button class="btn btn-primary" type="submit">Add to ArrayList</button>
+        </form>
+        <div class="callout callout-warn">
+            <strong>Pitfall:</strong> This form intentionally uses <code>POST</code> followed by
+            <code>redirect:/storage</code> (Post-Redirect-Get). Never mutate state inside a
+            <code>@GetMapping</code> handler, and never assume an unsynchronized <code>ArrayList</code>
+            is thread-safe in a web server.
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    Study Notes (JDBC &amp; MySQL) · Next:
+    <a th:href="@{/connection}">Chapter 02 — JDBC Connection &amp; URL →</a>
+</footer>
+</body>
+</html>

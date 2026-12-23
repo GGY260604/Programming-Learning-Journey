@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LO5 · Safe Data Access &amp; Search — JDBC Notes</title>
+    <link rel="stylesheet" th:href="@{/css/notes.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="nav-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-dot"></span>
+            JDBC Notes
+        </a>
+        <nav class="nav-links" aria-label="Study note chapters">
+            <a th:href="@{/}">Overview</a>
+            <a th:href="@{/storage}">LO1 Storage</a>
+            <a th:href="@{/connection}">LO2–3 Connection</a>
+            <a th:href="@{/sql-execution}">LO3–4 SQL &amp; Layers</a>
+            <a class="active" th:href="@{/slots/search}">LO5 Safe Access</a>
+            <a th:href="@{/orm-motivation}">LO6 DataSource &amp; ORM</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <section class="page-intro">
+        <div class="badge-row">
+            <span class="badge badge-lo">LO5</span>
+            <span class="badge badge-pkg">c05_safe_data_access/01_search_slots.html</span>
+        </div>
+        <h1>SQL Injection Defense &amp; <code>PreparedStatement</code></h1>
+        <p>
+            Search clinic slots safely via <code>GET /slots/search?location=...</code>.
+            Every parameter binds strictly as typed data through <code>?</code> placeholders
+            (1-based indices), never string concatenation.
+        </p>
+    </section>
+
+    <div class="callout callout-ok" th:if="${notice}" th:text="${notice}"></div>
+    <div class="callout callout-danger" th:if="${error}" th:text="${error}"></div>
+
+    <section class="card">
+        <h2>Search Slots by Location (Parameterized <code>LIKE ?</code>)</h2>
+        <form class="form-row" method="get" th:action="@{/slots/search}">
+            <div class="field">
+                <label for="location">Location filter (<code>@RequestParam("location")</code>)</label>
+                <input id="location" name="location" type="text"
+                       th:value="${location}" placeholder="e.g., Lab or Studio">
+            </div>
+            <button class="btn btn-primary" type="submit">Search Safely</button>
+            <a class="btn btn-secondary" th:href="@{/slots/search}">Show All</a>
+            <a class="btn btn-danger"
+               th:href="@{/slots/search(location=${testPayload})}">
+                Test Payload: ' OR '1'='1
+            </a>
+        </form>
+
+        <p class="muted" style="margin-top: 0.85rem;">
+            SQL Template:
+            <code>SELECT id, service, location, starts_at FROM slots WHERE location LIKE ? ORDER BY id</code><br>
+            Bound Value (index <code>1</code>):
+            <code th:text="${boundPreview}">%%</code>
+        </p>
+
+        <div class="callout callout-danger" th:unless="${dbOnline}">
+            <strong>MySQL Offline:</strong> <span th:text="${dbError}">Unable to query slots.</span>
+            Visit <a th:href="@{/connection}">/connection</a> for setup details.
+        </div>
+
+        <div class="table-wrap" style="margin-top: 0.9rem;" th:if="${dbOnline}">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Service</th>
+                    <th>Location</th>
+                    <th>Starts At</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(slots)}">
+                    <td colspan="4" class="muted">
+                        0 matching rows. If you tested <code>' OR '1'='1</code>, that proves
+                        <code>PreparedStatement</code> treated the quotes strictly as literal text—not SQL!
+                    </td>
+                </tr>
+                <tr th:each="slot : ${slots}">
+                    <td><code th:text="${slot.id}">101</code></td>
+                    <td th:text="${slot.service}">Java Clinic</td>
+                    <td th:text="${slot.location}">Lab A-201</td>
+                    <td th:text="${#temporals.format(slot.startsAt, 'yyyy-MM-dd HH:mm')}">2026-10-12 09:00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="grid-2">
+        <article class="card">
+            <h2>Safe <code>INSERT</code> (MySQL Persistent)</h2>
+            <p class="muted">
+                Calls <code>POST /slots/create</code> → <code>F03_SlotService.registerSlot()</code>
+                → <code>PreparedStatement</code> with <code>Statement.RETURN_GENERATED_KEYS</code>.
+            </p>
+            <form method="post" th:action="@{/slots/create}" style="display: flex; flex-direction: column; gap: 0.7rem; margin-top: 0.75rem;">
+                <div class="field">
+                    <label for="newService">Service</label>
+                    <input id="newService" name="service" type="text" placeholder="e.g., SQL Tuning Clinic" required>
+                </div>
+                <div class="field">
+                    <label for="newLocation">Location</label>
+                    <input id="newLocation" name="location" type="text" placeholder="e.g., Lab D-102" required>
+                </div>
+                <div class="field">
+                    <label for="newStartsAt">Starts At</label>
+                    <input id="newStartsAt" name="startsAt" type="datetime-local" value="2026-10-18T14:00" required>
+                </div>
+                <div>
+                    <button class="btn btn-primary" type="submit">Insert into MySQL</button>
+                </div>
+            </form>
+        </article>
+
+        <article class="card">
+            <h2>Key Rules &amp; Reverse Close Order</h2>
+            <ul>
+                <li><strong>1-based indices:</strong> <code>ps.setString(1, ...)</code>, <code>ps.setTimestamp(2, ...)</code>. Index <code>0</code> throws!</li>
+                <li><strong>No quotes around <code>?</code>:</strong> Write <code>WHERE location LIKE ?</code>, never <code>'?'</code>.</li>
+                <li><strong>No SQL arg on execute:</strong> Call <code>ps.executeQuery()</code> with empty parentheses.</li>
+                <li><strong>Reverse close order:</strong> Open <code>Connection → PreparedStatement → ResultSet</code>; <code>try-with-resources</code> closes <code>ResultSet → PreparedStatement → Connection</code> automatically.</li>
+            </ul>
+            <div class="callout callout-danger">
+                <strong>Anti-Pattern (never run):</strong> Concatenating user input into SQL
+                (<code>"... WHERE location = '" + input + "'"</code>) lets <code>' OR '1'='1</code>
+                bypass the filter and leak every row. See <code>F01_SqlInjectionDemo.java</code>.
+            </div>
+        </article>
+    </div>
+</main>
+
+<footer class="site-footer">
+    Study Notes (JDBC &amp; MySQL) · Next:
+    <a th:href="@{/orm-motivation}">Chapter 06 — DataSource, HikariCP &amp; ORM →</a>
+</footer>
+</body>
+</html>

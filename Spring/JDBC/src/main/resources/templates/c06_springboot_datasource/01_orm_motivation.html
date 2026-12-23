@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LO6 · DataSource, HikariCP &amp; ORM Preview — JDBC Notes</title>
+    <link rel="stylesheet" th:href="@{/css/notes.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="nav-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-dot"></span>
+            JDBC Notes
+        </a>
+        <nav class="nav-links" aria-label="Study note chapters">
+            <a th:href="@{/}">Overview</a>
+            <a th:href="@{/storage}">LO1 Storage</a>
+            <a th:href="@{/connection}">LO2–3 Connection</a>
+            <a th:href="@{/sql-execution}">LO3–4 SQL &amp; Layers</a>
+            <a th:href="@{/slots/search}">LO5 Safe Access</a>
+            <a class="active" th:href="@{/orm-motivation}">LO6 DataSource &amp; ORM</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <section class="page-intro">
+        <div class="badge-row">
+            <span class="badge badge-lo">LO6</span>
+            <span class="badge badge-pkg">c06_springboot_datasource/01_orm_motivation.html</span>
+            <span class="badge badge-ok" th:if="${connected}">
+                Pool Online · <span th:text="${catalog}">notes_db</span>
+            </span>
+            <span class="badge badge-off" th:unless="${connected}">Pool Offline</span>
+        </div>
+        <h1>Spring Boot <code>DataSource</code>, HikariCP &amp; ORM Motivation</h1>
+        <p>
+            See how Spring Boot replaces repetitive connection setup with an auto-configured
+            HikariCP pool, and why mastering raw JDBC first clarifies what JPA/Hibernate automates.
+        </p>
+    </section>
+
+    <section class="card">
+        <h2>Live HikariCP Pool Snapshot (<code>F02_DataSourceRepo</code>)</h2>
+        <div class="stat-grid">
+            <div class="stat">
+                <div class="stat-label">Implementation</div>
+                <div class="stat-value" style="font-size: 0.98rem;" th:text="${poolSummary.implementation}">HikariDataSource</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Pool Name</div>
+                <div class="stat-value" style="font-size: 0.98rem;" th:text="${poolSummary.poolName}">HikariPool-1</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Max Pool Size</div>
+                <div class="stat-value" th:text="${poolSummary.maxPoolSize}">10</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Active / Idle / Total</div>
+                <div class="stat-value"
+                     th:text="${poolSummary.activeConnections + ' / ' + poolSummary.idleConnections + ' / ' + poolSummary.totalConnections}">
+                    0 / 0 / 0
+                </div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Rows in <code>slots</code></div>
+                <div class="stat-value" th:text="${connected ? slotCount : '—'}">—</div>
+            </div>
+        </div>
+        <div class="callout callout-danger" th:unless="${connected}">
+            <strong>MySQL Offline:</strong> <span th:text="${dbError}">Connection unavailable.</span>
+        </div>
+        <p class="muted" style="margin-top: 0.85rem;">
+            On startup, <code>F03_DatabaseTestRunner</code> (a <code>@Component CommandLineRunner</code>)
+            logs <code>Database connected: notes_db</code> once HikariCP establishes a live connection.
+        </p>
+    </section>
+
+    <section class="card">
+        <h2>Manual <code>DriverManager</code> vs <code>@Bean DataSource</code> vs Spring Boot Auto-Config</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Approach</th>
+                    <th>Connection Pooling</th>
+                    <th>Configuration Boilerplate</th>
+                    <th>Best For</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${connectionApproaches}">
+                    <td><strong th:text="${row.approach}">Approach</strong></td>
+                    <td th:text="${row.pooling}">Pooling</td>
+                    <td th:text="${row.boilerplate}">Boilerplate</td>
+                    <td th:text="${row.bestFor}">Best for</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="callout callout-warn">
+            <strong>Pitfall:</strong> Adding your own manual <code>@Bean DataSource</code> disables
+            Spring Boot's auto-configuration via <code>@ConditionalOnMissingBean</code>, so
+            <code>spring.datasource.*</code> properties will stop taking effect unless you bind them yourself.
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>JDBC Limitations vs ORM Preview (JPA / Hibernate)</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Dimension</th>
+                    <th>Raw JDBC</th>
+                    <th>ORM / Spring Data JPA</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${jdbcVsOrmRows}">
+                    <td><strong th:text="${row.dimension}">Dimension</strong></td>
+                    <td th:text="${row.jdbc}">JDBC</td>
+                    <td th:text="${row.orm}">ORM</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    Study Notes (JDBC &amp; MySQL) · Back to
+    <a th:href="@{/}">Overview</a>
+</footer>
+</body>
+</html>
